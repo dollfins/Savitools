@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { addRecentItem } from '@/lib/recent-items';
+import { Dialog } from '@radix-ui/react-dialog';
 import { useCommandPalette, ShortcutBadge } from '@/components/command-palette';
 import {
   Send,

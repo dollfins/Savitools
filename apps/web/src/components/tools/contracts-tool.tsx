@@ -44,7 +44,7 @@ function saveHistory(contracts: DeployedContract[]) {
   safeSetItem(BROWSER_STORAGE_KEYS.CONTRACTS_HISTORY, bounded);
 }
 
-function AbiCatalogPanel({ contractId }: { contractId: string }) {
+export function AbiCatalogPanel({ contractId }: { contractId: string }) {
   const [abiJson, setAbiJson] = useState('');
   const [abiError, setAbiError] = useState('');
   const [catalog, setCatalog] = useState<AbiCatalogEntry | null>(null);
@@ -56,7 +56,14 @@ function AbiCatalogPanel({ contractId }: { contractId: string }) {
 
   if (activeContractRef.current !== contractId) {
     activeContractRef.current = contractId;
-    if (catalog !== null || abiJson !== '' || abiError !== '' || selectedMethod !== '' || encoded !== '' || Object.keys(argValues).length > 0) {
+    if (
+      catalog !== null ||
+      abiJson !== '' ||
+      abiError !== '' ||
+      selectedMethod !== '' ||
+      encoded !== '' ||
+      Object.keys(argValues).length > 0
+    ) {
       setCatalog(null);
       setSelectedMethod('');
       setArgValues({});
@@ -73,15 +80,15 @@ function AbiCatalogPanel({ contractId }: { contractId: string }) {
     try {
       const entry = await getContractAbi(targetContract);
       if (activeContractRef.current === targetContract) {
-      setCatalog(entry);
+        setCatalog(entry);
       }
     } catch (err: unknown) {
       if (activeContractRef.current === targetContract) {
-      setAbiError(err instanceof Error ? err.message : 'No ABI attached yet.');
+        setAbiError(err instanceof Error ? err.message : 'No ABI attached yet.');
       }
     } finally {
       if (activeContractRef.current === targetContract) {
-      setLoading(false);
+        setLoading(false);
       }
     }
   };

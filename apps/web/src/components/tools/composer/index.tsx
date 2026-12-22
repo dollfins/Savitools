@@ -302,6 +302,7 @@ export function ComposerTool() {
   const [xdr, setXdr] = useState<string | null>(null);
   const [xdrBuilding, setXdrBuilding] = useState(false);
   const buildSeqRef = useRef(0);
+  const buildDebounce = useRef({ current: null });
   // Simulate
   const [simResult, setSimResult] = useState<SimulateTransactionResult | null>(null);
   const [simLoading, setSimLoading] = useState(false);
@@ -372,16 +373,16 @@ export function ComposerTool() {
         };
         const built = await buildTransaction(payload);
         if (buildSeqRef.current === currentSeq) {
-        setXdr(built.xdr);
-        setFeeBumpResult(null);
+          setXdr(built.xdr);
+          setFeeBumpResult(null);
         }
       } catch {
         if (buildSeqRef.current === currentSeq) {
-        setXdr(null);
+          setXdr(null);
         }
       } finally {
         if (buildSeqRef.current === currentSeq) {
-        setXdrBuilding(false);
+          setXdrBuilding(false);
         }
       }
     },
@@ -436,7 +437,11 @@ export function ComposerTool() {
       }
     }
 
-    if (prefillOp === 'pathPaymentStrictSend' || prefillOp === 'pathPaymentStrictReceive' || searchParams.get('operation')?.startsWith('pathPayment')) {
+    if (
+      prefillOp === 'pathPaymentStrictSend' ||
+      prefillOp === 'pathPaymentStrictReceive' ||
+      searchParams.get('operation')?.startsWith('pathPayment')
+    ) {
       const opType = searchParams.get('operation') ?? prefillOp;
       const sourceAssetType = searchParams.get('source_asset_type');
       const sourceAssetCode = searchParams.get('source_asset_code');
@@ -742,12 +747,12 @@ export function ComposerTool() {
       });
       setSimResult(result);
       if (result.success) {
-      addRecentItem({
-        category: 'composer',
-        title: `Composed Tx (${operations.length} op${operations.length !== 1 ? 's' : ''})`,
-        subtitle: `Simulated successfully on ${network}`,
-        href: '/composer',
-      });
+        addRecentItem({
+          category: 'composer',
+          title: `Composed Tx (${operations.length} op${operations.length !== 1 ? 's' : ''})`,
+          subtitle: `Simulated successfully on ${network}`,
+          href: '/composer',
+        });
       }
     } catch (e) {
       setSimError(apiErrorMessage(e, 'Simulation error'));
